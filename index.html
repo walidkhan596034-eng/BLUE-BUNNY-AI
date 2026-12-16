@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="liquid">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blue Bunny — Unique AI Workspace</title>
+
+  <!-- বাংলা ও ইংরেজি ফন্ট -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --font-main: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      --accent: linear-gradient(135deg, #06b6d4, #3b82f6, #8b5cf6);
+      --glow: 0 0 24px rgba(56, 189, 248, 0.25);
+    }
+
+    /* ================= 1. LIQUID THEME ================= */
+    [data-theme="liquid"] {
+      --bg-body: #040711;
+      --rail-bg: rgba(10, 16, 34, 0.78);
+      --canvas-bg: rgba(15, 23, 42, 0.35);
+      --card-bg: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.14);
+      --hover: rgba(56, 189, 248, 0.12);
+      --active-item: linear-gradient(90deg, rgba(6, 182, 212, 0.22), rgba(99, 102, 241, 0.18));
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --bot-msg: rgba(255, 255, 255, 0.09);
+      --user-msg: linear-gradient(135deg, #0284c7, #4f46e5);
+      --field-bg: rgba(255, 255, 255, 0.07);
+      --orb-vis: 0.7;
+    }
+
+    /* ================= 2. BLACK THEME ================= */
+    [data-theme="black"] {
+      --bg-body: #000000;
+      --rail-bg: #09090b;
+      --canvas-bg: #000000;
+      --card-bg: #111115;
+      --border: #232329;
+      --hover: #18181f;
+      --active-item: #172554;
+      --text-main: #fafafa;
+      --text-muted: #a1a1aa;
+      --bot-msg: #141418;
+      --user-msg: linear-gradient(135deg, #1d4ed8, #3b82f6);
+      --field-bg: #111115;
+      --orb-vis: 0;
+    }
+
+    /* ================= 3. WHITE THEME ================= */
+    [data-theme="white"] {
+      --bg-body: #eef2f6;
+      --rail-bg: #ffffff;
+      --canvas-bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --hover: #f1f5f9;
+      --active-item: #e0f2fe;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --bot-msg: #f1f5f9;
+      --user-msg: linear-gradient(135deg, #0284c7, #2563eb);
+      --field-bg: #f8fafc;
+      --orb-vis: 0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-main);
+      background: var(--bg-body);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* Liquid Backdrop */
+    .liquid-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      opacity: var(--orb-vis);
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      animation: driftBlob 15s infinite ease-in-out alternate;
+    }
+    .blob-a { width: 420px; height: 420px; background: #06b6d4; top: -90px; left: 12%; }
+    .blob-b { width: 460px; height: 460px; background: #7c3aed; bottom: -110px; right: 8%; animation-delay: -6s; }
+    @keyframes driftBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, -28px) scale(1.12); }
+    }
+
+    /* ================= LOGIN GATE ================= */
+    .gate-screen {
+      position: relative;
+      z-index: 25;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .gate-box {
+      width: 100%;
+      max-width: 410px;
+      background: var(--rail-bg);
+      backdrop-filter: blur(28px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+    }
+    .brand-emblem {
+      width: 64px; height: 64px; margin: 0 auto 14px;
+      border-radius: 20px; background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px; box-shadow: var(--glow);
+    }
+    .gate-box h2 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+    .gate-box p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 22px; }
+    .gate-input {
+      width: 100%; padding: 12px 14px; margin-bottom: 12px;
+      border-radius: 13px; border: 1px solid var(--border);
+      background: var(--field-bg); color: var(--text-main);
+      font-family: var(--font-main); font-size: 14.5px; outline: none;
+    }
+    .gate-input:focus { border-color: #38bdf8; }
+    .google-signin {
+      width: 100%; padding: 13px; margin-top: 6px;
+      border-radius: 14px; border: 1px solid #dadce0;
+      background: #ffffff; color: #1f1f1f;
+      font-family: var(--font-main); font-weight: 700; font-size: 14.5px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+
+    /* ================= WORKSPACE SHELL ================= */
+    .shell {
+      display: none;
+      position: relative;
+      z-index: 2;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* বাম পাশের কাস্টম সাইড-রেল */
+    .side-rail {
+      width: 284px;
+      min-width: 284px;
+      height: 100%;
+      background: var(--rail-bg);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 12px;
+      transition: width 0.25s ease, min-width 0.25s ease, padding 0.25s ease;
+      overflow: hidden;
+    }
+    .side-rail.closed {
+      width: 0; min-width: 0; padding: 14px 0; border-right: none;
+    }
+
+    .rail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 12px;
+    }
+    .rail-brand {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 18px; font-weight: 800;
+    }
+    .rail-dot {
+      width: 30px; height: 30px; border-radius: 10px;
+      background: var(--accent); display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: #fff;
+    }
+
+    .mini-icon-btn {
+      background: transparent; border: none; color: var(--text-muted);
+      width: 32px; height: 32px; border-radius: 10px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mini-icon-btn:hover { background: var(--hover); color: var(--text-main); }
+
+    .find-bar {
+      display: none;
+      margin: 0 2px 10px;
+    }
+    .find-bar.show { display: block; }
+    .find-bar input {
+      width: 100%; padding: 8px 12px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--field-bg);
+      color: var(--text-main); font-family: var(--font-main); font-size: 13px; outline: none;
+    }
+
+    /* ইউনিক মেনু লিস্ট */
+    .menu-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .menu-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 9px 12px;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      font-family: var(--font-main);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s ease;
+    }
+    .menu-btn:hover { background: var(--hover); }
+    .menu-btn.is-active {
+      background: var(--active-item);
+      border-color: rgba(56, 189, 248, 0.25);
+    }
+    .menu-tag {
+      margin-left: auto;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--field-bg);
+      color: var(--text-muted);
+    }
+
+    .thread-heading {
+      padding: 8px 10px 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .thread-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .thread-list::-webkit-scrollbar { width: 4px; }
+    .thread-list::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 10px; }
+
+    .thread-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-main);
+      gap: 8px;
+      transition: background 0.18s;
+    }
+    .thread-row:hover { background: var(--hover); }
+    .thread-row.selected {
+      background: var(--active-item);
+      font-weight: 600;
+    }
+    .thread-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+    .remove-thread {
+      opacity: 0;
+      background: none; border: none; color: var(--text-muted);
+      cursor: pointer; font-size: 13px; padding: 2px 5px;
+    }
+    .thread-row:hover .remove-thread { opacity: 1; }
+    .remove-thread:hover { color: #f87171; }
+
+    .rail-bottom {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .profile-box {
+      display: flex; align-items: center; gap: 9px; overflow: hidden;
+    }
+    .profile-circle {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13.5px; flex-shrink: 0;
+    }
+    .profile-text div {
+      font-size: 12.5px; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .profile-text span {
+      display: block; font-size: 10.5px; color: var(--text-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .exit-btn {
+      background: var(--field-bg); border: 1px solid var(--border);
+      color: var(--text-main); padding: 6px 10px; border-radius: 10px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+
+    /* ================= ডান পাশের মেইন ক্যানভাস ================= */
+    .canvas {
+      flex: 1;
+      height: 100%;
+      background: var(--canvas-bg);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .top-strip {
+      padding: 13px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .top-left {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .bot-badge-title {
+      font-size: 16px; font-weight: 800;
+    }
+
+    /* ৩টি থিম সুইচার */
+    .theme-bar {
+      display: flex;
+      background: var(--field-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+    }
+    .mode-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      padding: 5px 12px; border-radius: 9px; font-family: var(--font-main);
+      font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .mode-btn.active {
+      background: var(--accent); color: #ffffff;
+    }
+
+    /* চ্যাট মেসেজ এরিয়া */
+    .chat-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .stream-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
+    }
+    .stream-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .intro-banner {
+      text-align: center;
+      padding: 44px 16px;
+    }
+    .intro-banner h1 {
+      font-size: 30px; font-weight: 800;
+      background: var(--accent);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    .intro-banner p { color: var(--text-muted); font-size: 14.5px; }
+
+    .bubble-row {
+      display: flex; flex-direction: column; max-width: 82%;
+      animation: popMsg 0.22s ease;
+    }
+    @keyframes popMsg {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .row-user { align-self: flex-end; align-items: flex-end; }
+    .row-bot { align-self: flex-start; align-items: flex-start; }
+
+    .msg-card {
+      padding: 13px 17px;
+      font-size: 15px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .card-user {
+      background: var(--user-msg);
+      color: #fff;
+      border-radius: 18px 18px 4px 18px;
+    }
+    .card-bot {
+      background: var(--bot-msg);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 18px 18px 18px 4px;
+    }
+    .card-bot strong { color: #38bdf8; }
+
+    .copy-action {
+      margin-top: 4px; background: none; border: none;
+      color: var(--text-muted); font-size: 11.5px; cursor: pointer;
+      font-family: var(--font-main);
+    }
+    .copy-action:hover { color: #38bdf8; }
+
+    .pulse-dots { display: inline-flex; gap: 5px; }
+    .pulse-dots span {
+      width: 7px; height: 7px; border-radius: 50%; background: #38bdf8;
+      animation: pulseAnim 1.2s infinite ease-in-out;
+    }
+    .pulse-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .pulse-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes pulseAnim {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* ইনপুট বক্স */
+    .composer-wrap { padding: 12px 20px 20px; }
+    .composer-box {
+      max-width: 760px; margin: 0 auto;
+      display: flex; align-items: center; gap: 10px;
+      background: var(--field-bg); border: 1px solid var(--border);
+      border-radius: 18px; padding: 7px 9px 7px 16px;
+    }
+    .composer-box:focus-within { border-color: #38bdf8; box-shadow: var(--glow); }
+    .composer-box input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--text-main); font-family: var(--font-main); font-size: 15px;
+    }
+    .dispatch-btn {
+      background: var(--accent); border: none; color: #fff;
+      padding: 10px 16px; border-radius: 13px; font-family: var(--font-main);
+      font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+
+    /* সাব-ট্যাব ভিউ */
+    .sub-view {
+      display: none; flex: 1; padding: 26px; overflow-y: auto;
+      max-width: 780px; width: 100%; margin: 0 auto;
+    }
+    .sub-view.open-view { display: block; }
+    .panel-box {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 20px; padding: 20px; margin-bottom: 14px;
+    }
+    .panel-box h3 { font-size: 17px; margin-bottom: 6px; }
+    .panel-box p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px; }
+    .ui-field, .ui-area {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--field-bg);
+      color: var(--text-main); font-family: var(--font-main); font-size: 14px;
+      margin-bottom: 10px; outline: none;
+    }
+    .btn-grad {
+      background: var(--accent); border: none; color: #fff;
+      padding: 10px 18px; border-radius: 12px; font-family: var(--font-main);
+      font-weight: 700; cursor: pointer;
+    }
+
+    @media (max-width: 720px) {
+      .side-rail { position: fixed; z-index: 30; left: 0; top: 0; bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Liquid Background -->
+  <div class="liquid-layer">
+    <div class="blob blob-a"></div>
+    <div class="blob blob-b"></div>
+  </div>
+
+  <!-- ১. GMAIL লগইন -->
+  <div class="gate-screen" id="gate-screen">
+    <div class="gate-box">
+      <div class="brand-emblem">🐰</div>
+      <h2>Blue Bunny AI</h2>
+      <p>তোমার নিজস্ব AI ওয়ার্কস্পেস ও চ্যাট হিস্ট্রি পেতে Gmail দিয়ে লগইন করো</p>
+      <form id="gate-form">
+        <input type="text" id="g-name" class="gate-input" placeholder="তোমার নাম (যেমন: Walid)" />
+        <input type="email" id="g-email" class="gate-input" placeholder="তোমার Gmail (example@gmail.com)" />
+        <button type="submit" class="google-signin">
+          <svg width="19" height="19" viewBox="0 0 48 48">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          <span>Sign in with Gmail</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ২. MAIN WORKSPACE -->
+  <div class="shell" id="shell">
+
+    <!-- ইউনিক সাইড-রেল -->
+    <aside class="side-rail" id="side-rail">
+      <div class="rail-head">
+        <div class="rail-brand">
+          <div class="rail-dot">🐰</div>
+          <span>Blue Bunny</span>
+        </div>
+        <div>
+          <button class="mini-icon-btn" id="btn-find" title="Search threads">🔍</button>
+          <button class="mini-icon-btn" id="btn-hide-rail" title="Hide panel">✕</button>
+        </div>
+      </div>
+
+      <div class="find-bar" id="find-bar">
+        <input type="text" id="find-input" placeholder="পুরোনো চ্যাট খুঁজো..." />
+      </div>
+
+      <!-- নিজস্ব নামের মেনু -->
+      <div class="menu-stack">
+        <button class="menu-btn is-active" data-page="chat" id="btn-fresh">
+          <span>⚡</span>
+          <span>Fresh Chat</span>
+          <span class="menu-tag">AI</span>
+        </button>
+
+        <button class="menu-btn" data-page="vault">
+          <span>🧊</span>
+          <span>Vault</span>
+          <span class="menu-tag">Prompts</span>
+        </button>
+
+        <button class="menu-btn" data-page="lab">
+          <span>🎨</span>
+          <span>Visual Lab</span>
+          <span class="menu-tag">Art</span>
+        </button>
+
+        <button class="menu-btn" data-page="timeline">
+          <span>⏳</span>
+          <span>Timeline</span>
+          <span class="menu-tag">Tasks</span>
+        </button>
+
+        <button class="menu-btn" data-page="vibe">
+          <span>🎛️</span>
+          <span>Vibe & Rules</span>
+          <span class="menu-tag">Bot</span>
+        </button>
+
+        <button class="menu-btn" data-page="pad">
+          <span>📝</span>
+          <span>Scratchpad</span>
+          <span class="menu-tag">Notes</span>
+        </button>
+      </div>
+
+      <div class="thread-heading">
+        <span>Recent Threads</span>
+        <span id="thread-total">0</span>
+      </div>
+
+      <div class="thread-list" id="thread-list"></div>
+
+      <div class="rail-bottom">
+        <div class="profile-box">
+          <div class="profile-circle" id="p-avatar">W</div>
+          <div class="profile-text">
+            <div id="p-name">User</div>
+            <span id="p-email">user@gmail.com</span>
+          </div>
+        </div>
+        <button class="exit-btn" id="btn-logout">Logout</button>
+      </div>
+    </aside>
+
+    <!-- মেইন ক্যানভাস -->
+    <section class="canvas">
+      <header class="top-strip">
+        <div class="top-left">
+          <button class="mini-icon-btn" id="btn-show-rail" title="Toggle panel">☰</button>
+          <div class="bot-badge-title">Blue Bunny Core</div>
+        </div>
+
+        <!-- ৩টি থিম সুইচার -->
+        <div class="theme-bar">
+          <button class="mode-btn active" data-mode="liquid">Liquid</button>
+          <button class="mode-btn" data-mode="black">Black</button>
+          <button class="mode-btn" data-mode="white">White</button>
+        </div>
+      </header>
+
+      <!-- Chat Page -->
+      <div class="chat-panel" id="page-chat">
+        <div class="stream-scroll" id="stream-scroll">
+          <div class="stream-inner" id="stream-inner"></div>
+        </div>
+
+        <div class="composer-wrap">
+          <form class="composer-box" id="composer-form">
+            <input type="text" id="msg-box" placeholder="Blue Bunny-র সাথে বাংলা বা English-এ কথা বলো..." autocomplete="off" />
+            <button type="submit" class="dispatch-btn">Send ➤</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Vault Page -->
+      <div class="sub-view" id="page-vault">
+        <div class="panel-box">
+          <h3>🧊 Vault — Saved Prompts</h3>
+          <p>দরকারি প্রম্পট বা কোড আইডিয়া এখানে সেভ করে রাখো।</p>
+          <input type="text" id="v-title" class="ui-field" placeholder="টাইটেল লিখো..." />
+          <textarea id="v-body" class="ui-area" rows="3" placeholder="প্রম্পট বা নোট লিখো..."></textarea>
+          <button class="btn-grad" id="v-save">Save to Vault</button>
+        </div>
+        <div id="v-list"></div>
+      </div>
+
+      <!-- Visual Lab Page -->
+      <div class="sub-view" id="page-lab">
+        <div class="panel-box">
+          <h3>🎨 Visual Lab — Image Prompt Maker</h3>
+          <p>ছবির আইডিয়া দাও, Blue Bunny বিস্তারিত AI Image Prompt বানিয়ে দেবে।</p>
+          <input type="text" id="l-idea" class="ui-field" placeholder="যেমন: Blue bunny in neon cyber street..." />
+          <button class="btn-grad" id="l-make">Build Image Prompt</button>
+        </div>
+      </div>
+
+      <!-- Timeline Page -->
+      <div class="sub-view" id="page-timeline">
+        <div class="panel-box">
+          <h3>⏳ Timeline — Reminders & Plan</h3>
+          <p>তোমার কাজ বা রিমাইন্ডারের লিস্ট এখানে গুছিয়ে রাখো।</p>
+          <input type="text" id="t-title" class="ui-field" placeholder="কাজের নাম..." />
+          <input type="datetime-local" id="t-date" class="ui-field" />
+          <button class="btn-grad" id="t-add">Add to Timeline</button>
+        </div>
+        <div id="t-list"></div>
+      </div>
+
+      <!-- Vibe & Rules Page -->
+      <div class="sub-view" id="page-vibe">
+        <div class="panel-box">
+          <h3>🎛️ Vibe & Rules — Bot Personality</h3>
+          <p>Blue Bunny কীভাবে রিপ্লাই দেবে তা নিজের মতো কাস্টমাইজ করো।</p>
+          <textarea id="b-rules" class="ui-area" rows="4" placeholder="যেমন: তুমি Blue Bunny, বন্ধুর মতো স্মার্ট ও স্টাইলিশ বাংলা এবং ইংরেজিতে কথা বলো।"></textarea>
+          <button class="btn-grad" id="b-save">Update Vibe</button>
+        </div>
+      </div>
+
+      <!-- Scratchpad Page -->
+      <div class="sub-view" id="page-pad">
+        <div class="panel-box">
+          <h3>📝 Scratchpad — Quick Notes</h3>
+          <p>তাৎক্ষণিক যেকোনো নোট লিখে রাখো।</p>
+          <textarea id="s-pad" class="ui-area" rows="9" placeholder="এখানে নোট লিখো..."></textarea>
+          <button class="btn-grad" id="s-save">Save Note</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // এখানে তোমার Google AI Studio API Key বসাও
+    const API_KEY = "AIzaSyCbVdnRadgQ-2kBG8ghi5m4bTncvX6ywBE";
+    const MODEL = "gemini-3.5-flash-lite";
+    const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`;
+
+    const gateScreen = document.getElementById("gate-screen");
+    const shell = document.getElementById("shell");
+    const gateForm = document.getElementById("gate-form");
+    const sideRail = document.getElementById("side-rail");
+    const threadList = document.getElementById("thread-list");
+    const threadTotal = document.getElementById("thread-total");
+    const streamInner = document.getElementById("stream-inner");
+    const streamScroll = document.getElementById("stream-scroll");
+    const composerForm = document.getElementById("composer-form");
+    const msgBox = document.getElementById("msg-box");
+
+    let user = JSON.parse(localStorage.getItem("bb_u2") || "null");
+    let threads = JSON.parse(localStorage.getItem("bb_t2") || "[]");
+    let currentThreadId = null;
+
+    // Theme Switcher
+    const modeBtns = document.querySelectorAll(".mode-btn");
+    function applyMode(m) {
+      document.documentElement.setAttribute("data-theme", m);
+      localStorage.setItem("bb_m2", m);
+      modeBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.mode === m));
+    }
+    applyMode(localStorage.getItem("bb_m2") || "liquid");
+    modeBtns.forEach(btn => btn.addEventListener("click", () => applyMode(btn.dataset.mode)));
+
+    // Rail & Search
+    document.getElementById("btn-hide-rail").onclick = () => sideRail.classList.add("closed");
+    document.getElementById("btn-show-rail").onclick = () => sideRail.classList.toggle("closed");
+    document.getElementById("btn-find").onclick = () => {
+      const fb = document.getElementById("find-bar");
+      fb.classList.toggle("show");
+      if (fb.classList.contains("show")) document.getElementById("find-input").focus();
+    };
+    document.getElementById("find-input").addEventListener("input", (e) => {
+      drawThreads(e.target.value.toLowerCase());
+    });
+
+    // Page Switching
+    const menuBtns = document.querySelectorAll(".menu-btn");
+    const subViews = document.querySelectorAll(".sub-view");
+    const chatPanel = document.getElementById("page-chat");
+
+    function openPage(pageName) {
+      menuBtns.forEach(b => b.classList.toggle("is-active", b.dataset.page === pageName));
+      if (pageName === "chat") {
+        chatPanel.style.display = "flex";
+        subViews.forEach(v => v.classList.remove("open-view"));
+      } else {
+        chatPanel.style.display = "none";
+        subViews.forEach(v => v.classList.toggle("open-view", v.id === `page-${pageName}`));
+      }
+    }
+
+    menuBtns.forEach(b => {
+      b.addEventListener("click", () => {
+        const p = b.dataset.page;
+        if (p === "chat") newThread();
+        openPage(p);
+      });
+    });
+
+    // Login / Logout
+    function bootWorkspace() {
+      gateScreen.style.display = "none";
+      shell.style.display = "flex";
+      document.getElementById("p-name").textContent = user.name;
+      document.getElementById("p-email").textContent = user.email;
+      document.getElementById("p-avatar").textContent = user.name.charAt(0).toUpperCase();
+
+      if (threads.length > 0) selectThread(threads[0].id);
+      else newThread();
+
+      drawThreads();
+      hydratePanels();
+    }
+
+    if (user) bootWorkspace();
+
+    gateForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("g-name").value.trim();
+      const email = document.getElementById("g-email").value.trim();
+      if (!email.toLowerCase().endsWith("@gmail.com")) {
+        // alert("");
+        return;
+      }
+      user = { name, email };
+      localStorage.setItem("bb_u2", JSON.stringify(user));
+      bootWorkspace();
+    });
+
+    document.getElementById("btn-logout").onclick = () => {
+      localStorage.removeItem("bb_u2");
+      user = null;
+      shell.style.display = "none";
+      gateScreen.style.display = "flex";
+    };
+
+    // Threads & Chat
+    function persistThreads() {
+      localStorage.setItem("bb_t2", JSON.stringify(threads));
+      drawThreads();
+    }
+
+    function newThread() {
+      currentThreadId = null;
+      streamInner.innerHTML = `
+        <div class="intro-banner">
+          <h1>Blue Bunny 🐰</h1>
+          <p>স্বাগতম ${user?.name || "বন্ধু"}! বাংলা বা ইংরেজিতে যা খুশি জিজ্ঞেস করো।</p>
+        </div>
+      `;
+      drawThreads();
+    }
+
+    function selectThread(id) {
+      const found = threads.find(t => t.id === id);
+      if (!found) return;
+      currentThreadId = id;
+      openPage("chat");
+      streamInner.innerHTML = "";
+      found.items.forEach(item => pushBubble(item.text, item.role === "user"));
+      drawThreads();
+    }
+
+    function removeThread(e, id) {
+      e.stopPropagation();
+      threads = threads.filter(t => t.id !== id);
+      persistThreads();
+      if (currentThreadId === id) {
+        if (threads.length > 0) selectThread(threads[0].id);
+        else newThread();
+      }
+    }
+
+    function drawThreads(query = "") {
+      threadList.innerHTML = "";
+      const list = threads.filter(t => t.title.toLowerCase().includes(query));
+      threadTotal.textContent = list.length;
+
+      list.forEach(t => {
+        const row = document.createElement("div");
+        row.className = `thread-row ${t.id === currentThreadId ? "selected" : ""}`;
+        row.innerHTML = `
+          <span class="thread-label">${t.title}</span>
+          <button class="remove-thread" title="Delete">✕</button>
+        `;
+        row.onclick = () => selectThread(t.id);
+        row.querySelector(".remove-thread").onclick = (e) => removeThread(e, t.id);
+        threadList.appendChild(row);
+      });
+    }
+
+    function styleText(raw) {
+      const safe = raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+    }
+
+    function pushBubble(text, isUser, isWait = false) {
+      const banner = streamInner.querySelector(".intro-banner");
+      if (banner) banner.remove();
+
+      const row = document.createElement("div");
+      row.className = `bubble-row ${isUser ? "row-user" : "row-bot"}`;
+
+      const card = document.createElement("div");
+      card.className = `msg-card ${isUser ? "card-user" : "card-bot"}`;
+
+      if (isWait) {
+        card.innerHTML = `<div class="pulse-dots"><span></span><span></span><span></span></div>`;
+      } else if (isUser) {
+        card.textContent = text;
+      } else {
+        card.innerHTML = styleText(text);
+      }
+
+      row.appendChild(card);
+
+      if (!isUser && !isWait) {
+        const cp = document.createElement("button");
+        cp.className = "copy-action";
+        cp.textContent = "Copy";
+        cp.onclick = () => {
+          navigator.clipboard.writeText(text);
+          cp.textContent = "Copied ✓";
+          setTimeout(() => (cp.textContent = "Copy"), 1500);
+        };
+        row.appendChild(cp);
+      }
+
+      streamInner.appendChild(row);
+      streamScroll.scrollTop = streamScroll.scrollHeight;
+      return row;
+    }
+
+    composerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = msgBox.value.trim();
+      if (!text) return;
+
+      if (!currentThreadId) {
+        currentThreadId = "th_" + Date.now();
+        const title = text.length > 30 ? text.slice(0, 30) + "..." : text;
+        threads.unshift({ id: currentThreadId, title, items: [] });
+      }
+
+      const activeThread = threads.find(t => t.id === currentThreadId);
+      activeThread.items.push({ role: "user", text });
+      persistThreads();
+
+      pushBubble(text, true);
+      msgBox.value = "";
+      const waitRow = pushBubble("", false, true);
+
+      const rules = localStorage.getItem("bb_rules2") ||
+        `তোমার নাম Blue Bunny। তুমি একজন স্মার্ট, ইউনিক ও বন্ধুসুলভ AI। ইউজারের নাম ${user?.name || "বন্ধু"}। বাংলায় লিখলে সাবলীল ও স্টাইলিশ বাংলায়, আর ইংরেজিতে লিখলে স্মার্ট ইংরেজিতে উত্তর দাও। গুরুত্বপূর্ণ অংশ **বোল্ড** করে গুছিয়ে লিখো।`;
+
+      const payloadContents = activeThread.items.map(it => ({
+        role: it.role === "user" ? "user" : "model",
+        parts: [{ text: it.text }]
+      }));
+
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: rules }] },
+            contents: payloadContents
+          })
+        });
+        const data = await res.json();
+        waitRow.remove();
+
+        const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+          data?.error?.message || "উত্তর আনা যায়নি, API Key ঠিক আছে কি না দেখো।";
+
+        activeThread.items.push({ role: "model", text: answer });
+        persistThreads();
+        pushBubble(answer, false);
+      } catch (err) {
+        waitRow.remove();
+        pushBubble("কানেকশন এরর: " + err.message, false);
+      }
+    });
+
+    // Sub-panel Handlers
+    function hydratePanels() {
+      document.getElementById("b-rules").value = localStorage.getItem("bb_rules2") || "";
+      document.getElementById("s-pad").value = localStorage.getItem("bb_pad2") || "";
+      drawVault();
+      drawTimeline();
+    }
+
+    document.getElementById("b-save").onclick = () => {
+      localStorage.setItem("bb_rules2", document.getElementById("b-rules").value.trim());
+      // alert("Vibe & Rules আপডেট হয়েছে!");
+    };
+
+    document.getElementById("s-save").onclick = () => {
+      localStorage.setItem("bb_pad2", document.getElementById("s-pad").value);
+      // alert("Scratchpad সেভ হয়েছে!");
+    };
+
+    function drawVault() {
+      const arr = JSON.parse(localStorage.getItem("bb_vault2") || "[]");
+      document.getElementById("v-list").innerHTML = arr.map((x, idx) => `
+        <div class="panel-box">
+          <h3>${x.title}</h3>
+          <p>${x.body}</p>
+          <button class="btn-grad" onclick="applyVault(${idx})">Use Prompt</button>
+        </div>
+      `).join("");
+    }
+    window.applyVault = (idx) => {
+      const arr = JSON.parse(localStorage.getItem("bb_vault2") || "[]");
+      openPage("chat");
+      msgBox.value = arr[idx].body;
+      msgBox.focus();
+    };
+    document.getElementById("v-save").onclick = () => {
+      const title = document.getElementById("v-title").value.trim();
+      const body = document.getElementById("v-body").value.trim();
+      if (!title || !body) return;
+      const arr = JSON.parse(localStorage.getItem("bb_vault2") || "[]");
+      arr.unshift({ title, body });
+      localStorage.setItem("bb_vault2", JSON.stringify(arr));
+      document.getElementById("v-title").value = "";
+      document.getElementById("v-body").value = "";
+      drawVault();
+    };
+
+    document.getElementById("l-make").onclick = () => {
+      const idea = document.getElementById("l-idea").value.trim();
+      if (!idea) return;
+      openPage("chat");
+      msgBox.value = `এই কনসেপ্টের জন্য একটি সুন্দর AI Image Generation Prompt তৈরি করে দাও: "${idea}"`;
+      composerForm.dispatchEvent(new Event("submit"));
+    };
+
+    function drawTimeline() {
+      const arr = JSON.parse(localStorage.getItem("bb_time2") || "[]");
+      document.getElementById("t-list").innerHTML = arr.map((item, idx) => `
+        <div class="panel-box" style="display:flex;justify-content:space-between;align-items:center;">
+          <div><strong>${item.title}</strong><div style="font-size:12px;color:var(--text-muted)">${item.date || "Time not set"}</div></div>
+          <button class="exit-btn" onclick="doneTask(${idx})">Done</button>
+        </div>
+      `).join("");
+    }
+    window.doneTask = (idx) => {
+      const arr = JSON.parse(localStorage.getItem("bb_time2") || "[]");
+      arr.splice(idx, 1);
+      localStorage.setItem("bb_time2", JSON.stringify(arr));
+      drawTimeline();
+    };
+    document.getElementById("t-add").onclick = () => {
+      const title = document.getElementById("t-title").value.trim();
+      const date = document.getElementById("t-date").value;
+      if (!title) return;
+      const arr = JSON.parse(localStorage.getItem("bb_time2") || "[]");
+      arr.unshift({ title, date });
+      localStorage.setItem("bb_time2", JSON.stringify(arr));
+      document.getElementById("t-title").value = "";
+      drawTimeline();
+    };
+  </script>
+</body>
+</html>
