@@ -23,7 +23,7 @@ app.post("/api/chat", async (req, res) => {
   }
 
   try {
-    const model = "gemini-2.5-flash";
+    const model = "gemini-3.5-flash-lite"; 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 
     const upstream = await fetch(url, {
