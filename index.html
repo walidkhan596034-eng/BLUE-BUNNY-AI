@@ -2,7 +2,7 @@
 <html lang="bn" data-theme="liquid">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Blue Bunny — Unique AI Workspace</title>
 
   <!-- বাংলা ও ইংরেজি ফন্ট -->
@@ -20,7 +20,7 @@
     /* ================= 1. LIQUID THEME ================= */
     [data-theme="liquid"] {
       --bg-body: #040711;
-      --rail-bg: rgba(10, 16, 34, 0.78);
+      --rail-bg: rgba(10, 16, 34, 0.85);
       --canvas-bg: rgba(15, 23, 42, 0.35);
       --card-bg: rgba(255, 255, 255, 0.07);
       --border: rgba(255, 255, 255, 0.14);
@@ -30,7 +30,7 @@
       --text-muted: #94a3b8;
       --bot-msg: rgba(255, 255, 255, 0.09);
       --user-msg: linear-gradient(135deg, #0284c7, #4f46e5);
-      --field-bg: rgba(255, 255, 255, 0.07);
+      --field-bg: rgba(15, 23, 42, 0.88);
       --orb-vis: 0.7;
     }
 
@@ -64,17 +64,24 @@
       --text-muted: #64748b;
       --bot-msg: #f1f5f9;
       --user-msg: linear-gradient(135deg, #0284c7, #2563eb);
-      --field-bg: #f8fafc;
+      --field-bg: #ffffff;
       --orb-vis: 0;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
 
     body {
       font-family: var(--font-main);
       background: var(--bg-body);
       color: var(--text-main);
       height: 100vh;
+      height: 100dvh; /* মোবাইলে অ্যাড্রেস বারের নিচে চ্যাট বক্স চলে যাওয়া আটকায় */
       overflow: hidden;
       transition: background 0.3s ease, color 0.3s ease;
     }
@@ -106,6 +113,7 @@
       position: relative;
       z-index: 25;
       height: 100vh;
+      height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -135,14 +143,39 @@
       border-radius: 13px; border: 1px solid var(--border);
       background: var(--field-bg); color: var(--text-main);
       font-family: var(--font-main); font-size: 14.5px; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    .gate-input:focus { border-color: #38bdf8; }
-    .google-signin {
-      width: 100%; padding: 13px; margin-top: 6px;
-      border-radius: 14px; border: 1px solid #dadce0;
-      background: #ffffff; color: #1f1f1f;
-      font-family: var(--font-main); font-weight: 700; font-size: 14.5px;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+    .gate-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+    }
+
+    /* গ্লো ইফেক্টসহ ব্লু Sign in বাটন */
+    .blue-signin-btn {
+      width: 100%;
+      padding: 13px;
+      margin-top: 8px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-family: var(--font-main);
+      font-weight: 700;
+      font-size: 15.5px;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(37, 99, 235, 0.65), 0 0 40px rgba(14, 165, 233, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .blue-signin-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.85), 0 0 50px rgba(37, 99, 235, 0.55);
+    }
+    .blue-signin-btn:active {
+      transform: translateY(0);
     }
 
     /* ================= WORKSPACE SHELL ================= */
@@ -150,8 +183,10 @@
       display: none;
       position: relative;
       z-index: 2;
-      width: 100vw;
+      width: 100%;
       height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
     }
 
     /* বাম পাশের কাস্টম সাইড-রেল */
@@ -166,7 +201,7 @@
       display: flex;
       flex-direction: column;
       padding: 14px 12px;
-      transition: width 0.25s ease, min-width 0.25s ease, padding 0.25s ease;
+      transition: width 0.25s ease, min-width 0.25s ease, padding 0.25s ease, transform 0.25s ease;
       overflow: hidden;
     }
     .side-rail.closed {
@@ -333,6 +368,8 @@
     .canvas {
       flex: 1;
       height: 100%;
+      min-width: 0;
+      min-height: 0;
       background: var(--canvas-bg);
       backdrop-filter: blur(16px);
       display: flex;
@@ -341,12 +378,13 @@
     }
 
     .top-strip {
-      padding: 13px 22px;
+      padding: 12px 18px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-shrink: 0;
     }
     .top-left {
       display: flex; align-items: center; gap: 10px;
@@ -365,7 +403,7 @@
     }
     .mode-btn {
       border: none; background: transparent; color: var(--text-muted);
-      padding: 5px 12px; border-radius: 9px; font-family: var(--font-main);
+      padding: 5px 11px; border-radius: 9px; font-family: var(--font-main);
       font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s;
     }
     .mode-btn.active {
@@ -377,12 +415,15 @@
       flex: 1;
       display: flex;
       flex-direction: column;
+      min-height: 0;
       overflow: hidden;
     }
     .stream-scroll {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      padding: 24px 20px;
+      padding: 20px 16px 12px;
+      -webkit-overflow-scrolling: touch;
     }
     .stream-inner {
       max-width: 760px;
@@ -394,10 +435,10 @@
 
     .intro-banner {
       text-align: center;
-      padding: 44px 16px;
+      padding: 36px 14px;
     }
     .intro-banner h1 {
-      font-size: 30px; font-weight: 800;
+      font-size: 28px; font-weight: 800;
       background: var(--accent);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -406,7 +447,7 @@
     .intro-banner p { color: var(--text-muted); font-size: 14.5px; }
 
     .bubble-row {
-      display: flex; flex-direction: column; max-width: 82%;
+      display: flex; flex-direction: column; max-width: 85%;
       animation: popMsg 0.22s ease;
     }
     @keyframes popMsg {
@@ -417,9 +458,9 @@
     .row-bot { align-self: flex-start; align-items: flex-start; }
 
     .msg-card {
-      padding: 13px 17px;
+      padding: 12px 16px;
       font-size: 15px;
-      line-height: 1.65;
+      line-height: 1.6;
       white-space: pre-wrap;
       word-wrap: break-word;
     }
@@ -455,28 +496,112 @@
       40% { transform: scale(1.1); opacity: 1; }
     }
 
-    /* ইনপুট বক্স */
-    .composer-wrap { padding: 12px 20px 20px; }
+    /* ================= রেইনবো ইফেক্টসহ চ্যাট বক্স ================= */
+    .composer-wrap {
+      flex-shrink: 0;
+      padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+      position: relative;
+      z-index: 5;
+    }
+
+    .rainbow-shell {
+      max-width: 760px;
+      margin: 0 auto;
+      position: relative;
+      border-radius: 22px;
+      padding: 2px; /* রেইনবো বর্ডারের থিকনেস */
+      background: linear-gradient(
+        115deg,
+        #ff0080,
+        #ff8c00,
+        #ffe600,
+        #00ff88,
+        #00d4ff,
+        #7b2ff7,
+        #ff0080
+      );
+      background-size: 300% 300%;
+      animation: rainbowFlow 4.5s linear infinite;
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.25), 0 0 30px rgba(255, 0, 128, 0.15);
+    }
+
+    @keyframes rainbowFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
     .composer-box {
-      max-width: 760px; margin: 0 auto;
-      display: flex; align-items: center; gap: 10px;
-      background: var(--field-bg); border: 1px solid var(--border);
-      border-radius: 18px; padding: 7px 9px 7px 16px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--field-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 7px 8px 7px 16px;
     }
-    .composer-box:focus-within { border-color: #38bdf8; box-shadow: var(--glow); }
-    .composer-box input {
-      flex: 1; background: transparent; border: none; outline: none;
-      color: var(--text-main); font-family: var(--font-main); font-size: 15px;
+
+    /* মাউস বা টাচ ট্র্যাকিং রেইনবো স্পটলাইট লাইট */
+    .composer-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        190px circle at var(--mx, 50%) var(--my, 100%),
+        rgba(0, 212, 255, 0.24),
+        rgba(255, 0, 128, 0.16) 40%,
+        rgba(255, 230, 0, 0.10) 65%,
+        transparent 80%
+      );
+      opacity: 0.9;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 0;
     }
+
+    .composer-box input,
     .dispatch-btn {
-      background: var(--accent); border: none; color: #fff;
-      padding: 10px 16px; border-radius: 13px; font-family: var(--font-main);
-      font-weight: 700; font-size: 13.5px; cursor: pointer;
+      position: relative;
+      z-index: 1;
     }
+
+    .composer-box input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      font-family: var(--font-main);
+      font-size: 15px;
+      padding: 6px 0;
+    }
+    .composer-box input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .dispatch-btn {
+      flex-shrink: 0;
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 14px;
+      font-family: var(--font-main);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+      transition: transform 0.15s ease;
+    }
+    .dispatch-btn:active { transform: scale(0.96); }
 
     /* সাব-ট্যাব ভিউ */
     .sub-view {
-      display: none; flex: 1; padding: 26px; overflow-y: auto;
+      display: none; flex: 1; padding: 20px; overflow-y: auto;
       max-width: 780px; width: 100%; margin: 0 auto;
     }
     .sub-view.open-view { display: block; }
@@ -499,7 +624,33 @@
     }
 
     @media (max-width: 720px) {
-      .side-rail { position: fixed; z-index: 30; left: 0; top: 0; bottom: 0; }
+      .side-rail {
+        position: fixed;
+        z-index: 30;
+        left: 0;
+        top: 0;
+        bottom: 0;
+      }
+      .top-strip {
+        padding: 10px 12px;
+      }
+      .bot-badge-title {
+        font-size: 14.5px;
+      }
+      .mode-btn {
+        padding: 4px 8px;
+        font-size: 11.5px;
+      }
+      .composer-wrap {
+        padding: 8px 10px calc(12px + env(safe-area-inset-bottom));
+      }
+      .composer-box input {
+        font-size: 14.5px;
+      }
+      .dispatch-btn {
+        padding: 9px 13px;
+        font-size: 13px;
+      }
     }
   </style>
 </head>
@@ -511,7 +662,7 @@
     <div class="blob blob-b"></div>
   </div>
 
-  <!-- ১. GMAIL লগইন -->
+  <!-- ১. লগইন স্ক্রিন -->
   <div class="gate-screen" id="gate-screen">
     <div class="gate-box">
       <div class="brand-emblem">🐰</div>
@@ -520,15 +671,7 @@
       <form id="gate-form">
         <input type="text" id="g-name" class="gate-input" placeholder="তোমার নাম (যেমন: Walid)" />
         <input type="email" id="g-email" class="gate-input" placeholder="তোমার Gmail (example@gmail.com)" />
-        <button type="submit" class="google-signin">
-          <svg width="19" height="19" viewBox="0 0 48 48">
-            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-          </svg>
-          <span>Sign in with Gmail</span>
-        </button>
+        <button type="submit" class="blue-signin-btn">Sign in</button>
       </form>
     </div>
   </div>
@@ -634,10 +777,12 @@
         </div>
 
         <div class="composer-wrap">
-          <form class="composer-box" id="composer-form">
-            <input type="text" id="msg-box" placeholder="Blue Bunny-র সাথে বাংলা বা English-এ কথা বলো..." autocomplete="off" />
-            <button type="submit" class="dispatch-btn">Send ➤</button>
-          </form>
+          <div class="rainbow-shell">
+            <form class="composer-box" id="composer-form">
+              <input type="text" id="msg-box" placeholder="Blue Bunny-র সাথে কথা বলো..." autocomplete="off" />
+              <button type="submit" class="dispatch-btn">Send ➤</button>
+            </form>
+          </div>
         </div>
       </div>
 
@@ -711,6 +856,19 @@
     const composerForm = document.getElementById("composer-form");
     const msgBox = document.getElementById("msg-box");
 
+    // মাউস ও টাচ ট্র্যাকিং রেইনবো লাইট ইফেক্ট (চ্যাট বক্সের উপর)
+    function updateRainbowSpot(clientX, clientY) {
+      const rect = composerForm.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      composerForm.style.setProperty("--mx", `${x}px`);
+      composerForm.style.setProperty("--my", `${y}px`);
+    }
+    composerForm.addEventListener("mousemove", (e) => updateRainbowSpot(e.clientX, e.clientY));
+    composerForm.addEventListener("touchmove", (e) => {
+      if (e.touches[0]) updateRainbowSpot(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+
     let user = JSON.parse(localStorage.getItem("bb_u2") || "null");
     let threads = JSON.parse(localStorage.getItem("bb_t2") || "[]");
     let currentThreadId = null;
@@ -724,6 +882,11 @@
     }
     applyMode(localStorage.getItem("bb_m2") || "liquid");
     modeBtns.forEach(btn => btn.addEventListener("click", () => applyMode(btn.dataset.mode)));
+
+    // মোবাইলে শুরুতে সাইডবার বন্ধ রাখা যাতে চ্যাট বক্স পুরো স্ক্রিনে দেখা যায়
+    if (window.innerWidth <= 720) {
+      sideRail.classList.add("closed");
+    }
 
     // Rail & Search
     document.getElementById("btn-hide-rail").onclick = () => sideRail.classList.add("closed");
@@ -750,6 +913,9 @@
       } else {
         chatPanel.style.display = "none";
         subViews.forEach(v => v.classList.toggle("open-view", v.id === `page-${pageName}`));
+      }
+      if (window.innerWidth <= 720) {
+        sideRail.classList.add("closed");
       }
     }
 
@@ -780,10 +946,9 @@
 
     gateForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const name = document.getElementById("g-name").value.trim();
+      const name = document.getElementById("g-name").value.trim() || "User";
       const email = document.getElementById("g-email").value.trim();
       if (!email.toLowerCase().endsWith("@gmail.com")) {
-        // alert("");
         return;
       }
       user = { name, email };
@@ -956,12 +1121,10 @@
 
     document.getElementById("b-save").onclick = () => {
       localStorage.setItem("bb_rules2", document.getElementById("b-rules").value.trim());
-      // alert("Vibe & Rules আপডেট হয়েছে!");
     };
 
     document.getElementById("s-save").onclick = () => {
       localStorage.setItem("bb_pad2", document.getElementById("s-pad").value);
-      // alert("Scratchpad সেভ হয়েছে!");
     };
 
     function drawVault() {
